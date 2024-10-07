@@ -1,19 +1,49 @@
-<!--
-title: 'AWS NodeJS Example'
-description: 'This template demonstrates how to deploy a simple NodeJS function running on AWS Lambda using the Serverless Framework.'
-layout: Doc
-framework: v4
-platform: AWS
-language: nodeJS
-priority: 1
-authorLink: 'https://github.com/serverless'
-authorName: 'Serverless, Inc.'
-authorAvatar: 'https://avatars1.githubusercontent.com/u/13742415?s=200&v=4'
--->
+# Anytales Movie Project
 
-# Serverless Framework AWS NodeJS Example
+## Overview
+This is a **Serverless** project built to deploy and manage Lambda functions on AWS. It also uses **Jest** for testing. The project integrates AWS services and the AWS Lambda Powertools package for logging, metrics, and tracing.
 
-This template demonstrates how to deploy a simple NodeJS function running on AWS Lambda using the Serverless Framework. The deployed function does not include any event definitions or any kind of persistence (database). For more advanced configurations check out the [examples repo](https://github.com/serverless/examples/) which include use cases like API endpoints, workers triggered by SQS, persistence with DynamoDB, and scheduled tasks. For details about configuration of specific events, please refer to our [documentation](https://www.serverless.com/framework/docs/providers/aws/events/).
+## Project Structure
+- **Serverless Framework**: Manages deployment and configuration for AWS Lambda functions.
+- **Jest**: Used for running unit tests.
+- **AWS Lambda Powertools**: Provides utilities for structured logging, custom metrics, and distributed tracing in Lambda functions.
+- **Middy Middleware**: Middleware for AWS Lambda functions to handle common concerns such as error logging.
+
+## Requirements
+- **Node.js**: The project uses **Node.js LTS Iron** version. It's recommended to use **nvm** to manage Node versions. The required version is specified in the `.nvmrc` file.
+- **AWS CLI**: Configured with proper credentials for deployment.
+
+## Scripts
+
+- **`test`**: Runs all unit tests using Jest.
+  ```bash
+  npm run test
+
+## Setup and Installation
+
+Clone the repository:
+
+```
+https://github.com/Wocketship-Labs/anytales-movie.git
+```
+
+Navigate to the project directory:
+
+```
+cd anytales-movie
+```
+
+Install the correct Node.js version using nvm:
+
+```
+nvm install
+```
+
+Install dependencies:
+
+```
+npm install
+```
 
 ## Usage
 
@@ -28,7 +58,7 @@ serverless deploy
 After running deploy, you should see output similar to:
 
 ```
-Deploying "aws-node" to stage "dev" (us-east-1)
+Deploying "aws-node" to stage "dev" (us-west-2)
 
 ✔ Service deployed to stack aws-node-dev (90s)
 
@@ -41,16 +71,7 @@ functions:
 After successful deployment, you can invoke the deployed function by using the following command:
 
 ```
-serverless invoke --function hello
-```
-
-Which should result in response similar to the following:
-
-```json
-{
-  "statusCode": 200,
-  "body": "{\"message\":\"Go Serverless v4.0! Your function executed successfully!\"}"
-}
+serverless invoke --function functionName
 ```
 
 ### Local development

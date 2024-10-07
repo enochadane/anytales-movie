@@ -6,7 +6,6 @@ service: anytales-movie
 provider:
   name: aws
   runtime: nodejs20.x
-  profile: sls_anytales_movie
   region: us-west-2
   stage: dev
 
