@@ -6,38 +6,21 @@ service: anytales-movie
 provider:
   name: aws
   runtime: nodejs20.x
-  # profile: sls_anytales_movie
+  profile: sls_anytales_movie
   region: us-west-2
+  stage: dev
+
+custom:
+  stage: ${opt:stage, self:provider.stage, 'dev'}
 
 functions:
-  hello:
-    handler: handlers/handler.hello
-
-  transcode:
-    handler: handlers/transcode.handler
-    events:
-      - s3:
-          bucket: anytales-movie-dev
-          event: s3:ObjectCreated:*
-          rules:
-            - prefix: assets/
-            - suffix: .png
-          existing: true
-      - s3:
-          bucket: anytales-movie-dev
-          event: s3:ObjectCreated:*
-          rules:
-            - prefix: assets/
-            - suffix: .mp3
-          existing: true
-
   createVideo:
-    handler: handlers/createVideo.handler
+    handler: handlers/video/create.handler
     events:
       - s3:
-          bucket: anytales-movie-dev
+          bucket: anytales-movie-${self:custom.stage}
           event: s3:ObjectCreated:*
           rules:
-            - prefix: jobs-to-be-done/
+            - prefix: jobs-to-be-done/createVideo
             - suffix: .json
           existing: true
