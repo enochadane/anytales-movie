@@ -18,3 +18,13 @@ functions:
             - prefix: jobs-to-be-done/createVideo
             - suffix: .json
           existing: true
+
+package:
+  individually: true
+  exclude:
+    - "@aws-lambda-powertools/logger"
+    - "@aws-lambda-powertools/metrics"
+    - "@aws-lambda-powertools/tracer"
+    - "@middy/core"
+    - "@middy/error-logger"
+    - "aws-sdk"
