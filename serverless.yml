@@ -1,20 +1,16 @@
-# "org" ensures this Service is used with the correct Serverless Framework License Key.
 org: wocketship
-# "service" is the name of this project. This will also be added to your AWS resource names.
 service: anytales-movie
 
 provider:
   name: aws
   runtime: nodejs20.x
+  profile: sls_anytales_movie
   region: us-west-2
-  stage: dev
-
-custom:
   stage: ${opt:stage, self:provider.stage, 'dev'}
 
 functions:
   createVideo:
-    handler: handlers/video/create.handler
+    handler: src/handlers/video/create.handler
     events:
       - s3:
           bucket: anytales-movie-${self:custom.stage}

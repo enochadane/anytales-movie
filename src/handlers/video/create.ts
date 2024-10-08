@@ -1,15 +1,9 @@
-const {
-  Logger,
-  injectLambdaContext,
-} = require("@aws-lambda-powertools/logger");
-const { Metrics, logMetrics } = require("@aws-lambda-powertools/metrics");
-const {
-  Tracer,
-  captureLambdaHandler,
-} = require("@aws-lambda-powertools/tracer");
-const middy = require("@middy/core");
-const errorLogger = require("@middy/error-logger");
-const AWS = require("aws-sdk");
+import { Logger, injectLambdaContext } from "@aws-lambda-powertools/logger";
+import { Metrics, logMetrics } from "@aws-lambda-powertools/metrics";
+import { Tracer, captureLambdaHandler } from "@aws-lambda-powertools/tracer";
+import middy from "@middy/core";
+import errorLogger from "@middy/error-logger";
+import AWS from "aws-sdk";
 const s3 = new AWS.S3();
 
 const logger = new Logger({ serviceName: "createVideo" });
@@ -46,4 +40,4 @@ const middyHandler = middy(handler)
   .use(captureLambdaHandler(tracer))
   .use(errorLogger());
 
-module.exports.handler = middyHandler;
+export { middyHandler as handler };

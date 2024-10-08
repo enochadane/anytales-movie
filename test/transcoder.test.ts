@@ -1,6 +1,6 @@
-const fs = require("fs");
-const path = require("path");
-const { transcodeFile } = require("../handlers/video/transcoder");
+import fs from "fs";
+import path from "path";
+import { transcodeFile } from "../src/handlers/video/transcoder";
 
 describe("Transcoder Tests", () => {
   const testDir = path.join(__dirname, "./tmp");
