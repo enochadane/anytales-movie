@@ -1,6 +1,20 @@
 org: wocketship
 service: anytales-movie
 
+build:
+
+  external:      
+      - "@aws-sdk/client-s3"
+      - "@aws-lambda-powertools/logger"
+      - "@aws-lambda-powertools/metrics"
+      - "@aws-lambda-powertools/tracer"
+      - "@middy/core"
+      - "@middy/error-logger"
+
+  exclude:      
+      - "@aws-lambda-powertools/*" 
+      - "@middy/*"
+
 provider:
   name: aws
   runtime: nodejs20.x
@@ -19,12 +33,4 @@ functions:
             - suffix: .json
           existing: true
 
-package:
-  individually: true
-  exclude:
-    - "@aws-lambda-powertools/logger"
-    - "@aws-lambda-powertools/metrics"
-    - "@aws-lambda-powertools/tracer"
-    - "@middy/core"
-    - "@middy/error-logger"
-    - "aws-sdk"
+

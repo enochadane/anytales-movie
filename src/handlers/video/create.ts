@@ -1,37 +1,60 @@
+import fs from "fs";
+import { pipeline } from "stream";
+import { promisify } from "util";
+
 import { Logger, injectLambdaContext } from "@aws-lambda-powertools/logger";
 import { Metrics, logMetrics } from "@aws-lambda-powertools/metrics";
 import { Tracer, captureLambdaHandler } from "@aws-lambda-powertools/tracer";
 import middy from "@middy/core";
 import errorLogger from "@middy/error-logger";
-import AWS from "aws-sdk";
-const s3 = new AWS.S3();
+import {
+  S3Client,
+  GetObjectCommand,
+  GetObjectCommandOutput,
+} from "@aws-sdk/client-s3";
 
 const logger = new Logger({ serviceName: "createVideo" });
 const tracer = new Tracer({ serviceName: "createVideo" });
 const metrics = new Metrics({ namespace: "anytales-movie" });
 
-const handler = async (event) => {
+const s3Client = new S3Client({ region: process.env.AWS_REGION });
+const pipelineAsync = promisify(pipeline);
+
+const handler = async (event: any) => {
   logger.info("S3 Event received", { event });
 
-  const record = event.Records[0];
-  const bucket = record.s3.bucket.name;
-  const key = decodeURIComponent(record.s3.object.key.replace(/\+/g, " "));
+  const {
+    bucket,
+    object: { key },
+  } = event.Records[0].s3;
+  const decodedKey = decodeURIComponent(key.replace(/\+/g, " "));
 
-  logger.info(`File uploaded: ${key} in bucket ${bucket}`);
+  logger.info(`File uploaded: ${decodedKey} in bucket ${bucket}`);
 
   try {
-    const params = { Bucket: bucket, Key: key };
-    const data = await s3.getObject(params).promise();
-    const filePath = `/tmp/${key.split("/").pop()}`;
+    const getObjectParams = { Bucket: bucket, Key: decodedKey };
+    const getObjectCommand = new GetObjectCommand(getObjectParams);
+    const response: GetObjectCommandOutput =
+      await s3Client.send(getObjectCommand);
+    const { Body } = response;
 
-    require("fs").writeFileSync(filePath, data.Body);
+    if (!(Body instanceof ReadableStream) && Body !== null) {
+      throw new Error(`No content found for key: ${decodedKey}`);
+    }
+
+    const filePath = `/tmp/${decodedKey.split("/").pop()}`;
+
+    await pipelineAsync(Body as ReadableStream, fs.createWriteStream(filePath));
     logger.info(`File downloaded to ${filePath}`);
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ message: "Success" }),
+    };
   } catch (error) {
     logger.error("Error processing S3 event", { error });
     throw error;
   }
-
-  return { statusCode: 200, body: JSON.stringify({ message: "Success" }) };
 };
 
 const middyHandler = middy(handler)
