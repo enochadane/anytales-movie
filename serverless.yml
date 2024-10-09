@@ -1,25 +1,31 @@
 org: wocketship
 service: anytales-movie
 
-build:
-
-  external:      
-      - "@aws-sdk/client-s3"
-      - "@aws-lambda-powertools/logger"
-      - "@aws-lambda-powertools/metrics"
-      - "@aws-lambda-powertools/tracer"
-      - "@middy/core"
-      - "@middy/error-logger"
-
-  exclude:      
-      - "@aws-lambda-powertools/*" 
-      - "@middy/*"
-
 provider:
   name: aws
   runtime: nodejs20.x
+  profile: sls_anytales_movie
   region: us-west-2
   stage: ${opt:stage, 'dev'}
+
+build:
+  external:
+    - "@aws-sdk/client-s3"
+    - "@aws-lambda-powertools/logger"
+    - "@aws-lambda-powertools/metrics"
+    - "@aws-lambda-powertools/tracer"
+    - "@middy/core"
+    - "@middy/error-logger"
+
+  exclude:
+    - "@babel/*"
+    - "babel-jest"
+    - "@aws-lambda-powertools/*"
+    - "@middy/*"
+
+layers:
+  powertools:
+    path: node_modules/@aws-lambda-powertools
 
 functions:
   createVideo:
@@ -32,5 +38,5 @@ functions:
             - prefix: jobs-to-be-done/createVideo
             - suffix: .json
           existing: true
-
-
+    layers:
+      - !Ref PowertoolsLambdaLayer
