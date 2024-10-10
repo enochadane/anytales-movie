@@ -7,6 +7,8 @@ import {
   downloadFilesToTmpFolder
 } from "../../utils.js";
 import { Logger } from "@aws-lambda-powertools/logger";
+import {transcodeFile} from "./transcoder.js";
+
 const logger = new Logger({ serviceName: "AnytalesMovieCreateVideo" });
 
 export async function handler(event) {
@@ -32,9 +34,26 @@ export async function handler(event) {
 
 async function processJob(jobToBeDone, bucket, key) {
   logger.info("jobs-to-be-done/jobs-to-be-done/createVideo", { jobToBeDone });
-
-  // download the files to tmp folder.. sample code. 
-  const filePaths = await downloadFilesToTmpFolder(bucket, [key]);
+  const keys = createFileNamesArray(jobToBeDone);
+  // // download the files to tmp folder.. sample code. 
+  const filePaths = await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
   console.log("filePaths", filePaths);
   return filePaths;
+}
+
+function createFileNamesArray(jobToBeDone) {
+  const fileNames = [];
+  const key = jobToBeDone.key;
+  const startPage = jobToBeDone.start_page;
+  const endPage = jobToBeDone.end_page;
+  const filePrefix = jobToBeDone.file_prefix;
+
+  for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
+    fileNames.push(`${key}/${filePrefix}${pageNum}.jpg`);
+    fileNames.push(`${key}/${filePrefix}${pageNum}.mp3`);
+  }
+
+  fileNames.push(`${key}/${jobToBeDone.json_details}`);
+
+  return fileNames;
 }
