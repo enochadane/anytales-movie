@@ -2,6 +2,7 @@ module.exports = {
   env: {
     node: true,
     es2023: true, // Node.js 20 fully supports ES2023
+    jest: true, 
   },
   extends: [
     "eslint:recommended",
