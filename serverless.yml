@@ -1,29 +1,27 @@
 org: wocketship
 service: anytales-movie
 
-build:
-
-  external:      
-      - "@aws-sdk/client-s3"
-      - "@aws-lambda-powertools/logger"
-      - "@aws-lambda-powertools/metrics"
-      - "@aws-lambda-powertools/tracer"
-      - "@middy/core"
-      - "@middy/error-logger"
-
-  exclude:      
-      - "@aws-lambda-powertools/*" 
-      - "@middy/*"
-
 provider:
   name: aws
   runtime: nodejs20.x
   region: us-west-2
   stage: ${opt:stage, 'dev'}
+  timeout: 120
+  logRetentionInDays: 3
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource: "arn:aws:s3:::anytales-movie-${self:provider.stage}/*"
 
 functions:
   createVideo:
     handler: src/handlers/video/create.handler
+    layers:
+      - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
     events:
       - s3:
           bucket: anytales-movie-${self:provider.stage}
@@ -34,3 +32,11 @@ functions:
           existing: true
 
 
+build:
+  external:      
+      - "@aws-sdk/client-s3"
+      - "@aws-lambda-powertools/logger"
+
+  exclude:      
+      - "@aws-lambda-powertools/*"
+      - "explained.png"    
