@@ -76,10 +76,10 @@ serverless invoke --function functionName
 
 ### Local development
 
-The easiest way to develop and test your function is to use the Serverless Framework's `dev` command:
+The easiest way to develop and test your function is to use the Serverless Framework's `dev` command: aws-profile is the name of the profile in the ~/.aws/credentials file if you have multiple profiles.
 
 ```
-serverless dev
+serverless dev --aws-profile anytalesdev
 ```
 
 This will start a local emulator of AWS Lambda and tunnel your requests to and from AWS Lambda, allowing you to interact with your function as if it were running in the cloud.
@@ -87,3 +87,14 @@ This will start a local emulator of AWS Lambda and tunnel your requests to and f
 Now you can invoke the function as before, but this time the function will be executed locally. Now you can develop your function locally, invoke it, and see the results immediately without having to re-deploy.
 
 When you are done developing, don't forget to run `serverless deploy` to deploy the function to the cloud.
+
+### Explanation
+1. Client Makes a Request to NextJS, its a long running task.
+2. NextJS creates some assets on S3, images, mp3 whatever you want to process.
+3. Once the assets are created, a JSON file is created in the jobs-to-be-done/image-to-text/ folder. JSON file includes the details of the assets to be processed.
+4. Client ends their connection.
+5. Lambda Function is triggered by the JSON file that was created.
+6. Lambda Function performs some kind of task. 
+7. Lambda Function notifies a NextJS endpoint that the task is complete.
+8. Lambda function deletes the JSON queue file that triggered the function.
+![Explanation of the process](explained.png)

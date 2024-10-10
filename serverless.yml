@@ -4,9 +4,18 @@ service: anytales-movie
 provider:
   name: aws
   runtime: nodejs20.x
-  profile: sls_anytales_movie
   region: us-west-2
   stage: ${opt:stage, 'dev'}
+  timeout: 120
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource:
+            - "arn:aws:s3:::anytales-movie-${self:provider.stage}/*"
 
 build:
   external:
