@@ -13,6 +13,8 @@ fi
 
 # Delete the file from S3 if it exists
 echo "Attempting to delete existing file from S3..."
+echo "s3://$BUCKET_NAME/$S3_PATH/$FILE_NAME"
+aws s3 ls "s3://$BUCKET_NAME/$S3_PATH/$FILE_NAME"
 aws s3 rm "s3://$BUCKET_NAME/$S3_PATH/$FILE_NAME"
 
 # Upload the file to S3

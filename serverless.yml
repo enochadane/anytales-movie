@@ -9,6 +9,7 @@ provider:
   timeout: 120
   deploymentBucket:
     name: anytales-movie-${self:provider.stage}
+  logRetentionInDays: 3
   iam:
     role:
       statements:
@@ -16,31 +17,21 @@ provider:
           Action:
             - s3:GetObject
             - s3:DeleteObject
-          Resource:
+            - s3:PutObject
+            - iot:DescribeEndpoint
+          Resource: 
             - "arn:aws:s3:::anytales-movie-${self:provider.stage}/*"
-
-build:
-  external:
-    - "@aws-sdk/client-s3"
-    - "@aws-lambda-powertools/logger"
-    - "@aws-lambda-powertools/metrics"
-    - "@aws-lambda-powertools/tracer"
-    - "@middy/core"
-    - "@middy/error-logger"
-
-  exclude:
-    - "@babel/*"
-    - "babel-jest"
-    - "@aws-lambda-powertools/*"
-    - "@middy/*"
-
-layers:
-  powertools:
-    path: node_modules/@aws-lambda-powertools
+            - "arn:aws:s3:::anytales-movie-${self:provider.stage}"
+        - Effect: Allow
+          Action:
+            - s3:ListBucket
+          Resource: "arn:aws:s3:::anytales-movie-${self:provider.stage}"
 
 functions:
   createVideo:
     handler: src/handlers/video/create.handler
+    layers:
+      - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
     events:
       - s3:
           bucket: anytales-movie-${self:provider.stage}
@@ -49,5 +40,13 @@ functions:
             - prefix: jobs-to-be-done/createVideo
             - suffix: .json
           existing: true
-    layers:
-      - !Ref PowertoolsLambdaLayer
+
+
+build:
+  external:      
+      - "@aws-sdk/client-s3"
+      - "@aws-lambda-powertools/logger"
+
+  exclude:      
+      - "@aws-lambda-powertools/*"
+      - "explained.png"    

@@ -1,60 +1,59 @@
-import fs from "fs";
-import { pipeline } from "stream";
-import { promisify } from "util";
-import { Logger, injectLambdaContext } from "@aws-lambda-powertools/logger";
-import { Metrics, logMetrics } from "@aws-lambda-powertools/metrics";
-import { Tracer, captureLambdaHandler } from "@aws-lambda-powertools/tracer";
-import middy from "@middy/core";
-import errorLogger from "@middy/error-logger";
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import {  
+  getJobToBeDone, 
+  createSuccessResponse,
+  createErrorResponse,
+  logTotalTime,
+  cleanupFiles,
+  downloadFilesToTmpFolder
+} from "../../utils.js";
+import { Logger } from "@aws-lambda-powertools/logger";
+import {transcodeFile} from "./transcoder.js";
 
-const logger = new Logger({ serviceName: "createVideo" });
-const tracer = new Tracer({ serviceName: "createVideo" });
-const metrics = new Metrics({ namespace: "anytales-movie" });
+const logger = new Logger({ serviceName: "AnytalesMovieCreateVideo" });
 
-const s3Client = new S3Client({ region: "us-west-2" });
-const pipelineAsync = promisify(pipeline);
-
-const handler = async (event) => {
-  logger.info("S3 Event received", { event });
-
-  const {
-    bucket,
-    object: { key },
-  } = event.Records[0].s3;
-  const decodedKey = decodeURIComponent(key.replace(/\+/g, " "));
-
-  logger.info(`File uploaded: ${decodedKey} in bucket ${bucket}`);
+export async function handler(event) {
+  const startTime = Date.now();
 
   try {
-    const getObjectParams = { Bucket: bucket, Key: decodedKey };
-    const getObjectCommand = new GetObjectCommand(getObjectParams);
-    const response = await s3Client.send(getObjectCommand);
-    const { Body } = response;
-
-    if (!Body || !(Body instanceof require("stream").Readable)) {
-      throw new Error(`No content found for key: ${decodedKey}`);
-    }
-
-    const filePath = `/tmp/${decodedKey.split("/").pop()}`;
-
-    await pipelineAsync(Body, fs.createWriteStream(filePath));
-    logger.info(`File downloaded to ${filePath}`);
-
-    return {
-      statusCode: 200,
-      body: JSON.stringify({ message: "Success" }),
-    };
+    // downloads the json job file from s3.
+    const {bucket, key, jobToBeDone} = await getJobToBeDone(event);
+    
+    // do the job, whatever it is.
+    const filePaths = await processJob(jobToBeDone, bucket, key);
+    
+    // cleanup the files.
+    await cleanupFiles(bucket, key, filePaths);
+    
+    logTotalTime(startTime,"Total Function time: ");
+    return createSuccessResponse(jobToBeDone);
   } catch (error) {
-    logger.error("Error processing S3 event", { error });
-    throw error;
+    logTotalTime(startTime,"Total Function time: ");
+    return createErrorResponse({ error: error.message, stack: error.stack });
   }
-};
+}
 
-const middyHandler = middy(handler)
-  .use(injectLambdaContext(logger, { logEvent: true }))
-  .use(logMetrics(metrics, { captureColdStartMetric: true }))
-  .use(captureLambdaHandler(tracer))
-  .use(errorLogger());
+async function processJob(jobToBeDone, bucket, key) {
+  logger.info("jobs-to-be-done/jobs-to-be-done/createVideo", { jobToBeDone });
+  const keys = createFileNamesArray(jobToBeDone);
+  // // download the files to tmp folder.. sample code. 
+  const filePaths = await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
+  console.log("filePaths", filePaths);
+  return filePaths;
+}
 
-export { middyHandler as handler };
+function createFileNamesArray(jobToBeDone) {
+  const fileNames = [];
+  const key = jobToBeDone.key;
+  const startPage = jobToBeDone.start_page;
+  const endPage = jobToBeDone.end_page;
+  const filePrefix = jobToBeDone.file_prefix;
+
+  for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
+    fileNames.push(`${key}/${filePrefix}${pageNum}.jpg`);
+    fileNames.push(`${key}/${filePrefix}${pageNum}.mp3`);
+  }
+
+  fileNames.push(`${key}/${jobToBeDone.json_details}`);
+
+  return fileNames;
+}
