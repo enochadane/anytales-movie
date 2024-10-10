@@ -8,9 +8,9 @@
     "dev": "serverless dev",
     "deploy": "serverless deploy",
     "deploy:dev": "serverless deploy --stage dev",
-    "deploy:prod": "serverless deploy --stage production"
+    "deploy:prod": "serverless deploy --stage prod"
   },
-  "author": "Henok",
+  "author": "",
   "license": "ISC",
   "devDependencies": {
     "@babel/core": "^7.25.7",
