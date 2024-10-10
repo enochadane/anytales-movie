@@ -76,10 +76,10 @@ serverless invoke --function functionName
 
 ### Local development
 
-The easiest way to develop and test your function is to use the Serverless Framework's `dev` command:
+The easiest way to develop and test your function is to use the Serverless Framework's `dev` command: aws-profile is the name of the profile in the ~/.aws/credentials file if you have multiple profiles.
 
 ```
-serverless dev
+serverless dev --aws-profile anytalesdev
 ```
 
 This will start a local emulator of AWS Lambda and tunnel your requests to and from AWS Lambda, allowing you to interact with your function as if it were running in the cloud.
@@ -87,11 +87,6 @@ This will start a local emulator of AWS Lambda and tunnel your requests to and f
 Now you can invoke the function as before, but this time the function will be executed locally. Now you can develop your function locally, invoke it, and see the results immediately without having to re-deploy.
 
 When you are done developing, don't forget to run `serverless deploy` to deploy the function to the cloud.
-
-Local Development specify profile
-```
-serverless dev --aws-profile anytalesdev  
-```
 
 ### Explanation
 1. Client Makes a Request to NextJS, its a long running task.
