@@ -88,6 +88,16 @@ Now you can invoke the function as before, but this time the function will be ex
 
 When you are done developing, don't forget to run `serverless deploy` to deploy the function to the cloud.
 
+## Additional Dependencies
+```
+brew install ffmpeg
+```
+```
+    if(process.env.IS_LOCAL){
+      path = './opt/homebrew/bin/ffmpeg'      
+    }
+```
+
 ### Explanation
 1. Client Makes a Request to NextJS, its a long running task.
 2. NextJS creates some assets on S3, images, mp3 whatever you want to process.
@@ -98,3 +108,4 @@ When you are done developing, don't forget to run `serverless deploy` to deploy 
 7. Lambda Function notifies a NextJS endpoint that the task is complete.
 8. Lambda function deletes the JSON queue file that triggered the function.
 ![Explanation of the process](explained.png)
+

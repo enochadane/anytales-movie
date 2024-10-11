@@ -12,7 +12,8 @@ provider:
   runtime: nodejs20.x
   region: us-west-2
   stage: ${opt:stage, 'dev'}
-  timeout: 120
+  timeout: 600
+  memorySize: 4096
   deploymentBucket:
     name: anytales-movie-${self:provider.stage}  
   iam:

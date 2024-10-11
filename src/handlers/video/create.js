@@ -49,8 +49,7 @@ async function processJob(jobToBeDone, bucket) {
   // // download the files to tmp folder.. sample code. 
   await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
   
-  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);
-  console.log("combinedVideoPath", combinedVideoPath);
+  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);  
 
   return combinedVideoPath;
 }
