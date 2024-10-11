@@ -1,27 +1,38 @@
 import fs from "fs";
-import path from "path";
-import { transcodeFile } from "../src/handlers/video/transcoder";
+import { transcodeFile } from "../src/handlers/video/transcoder.js";
+import { getMockJob, getMockDetails } from './mocks';
+import { addImageAndAudioPathsToDetails, getFilesToDownloadFromDetails } from '../src/handlers/video/createDownloadHelper';
+import { removeTempFiles,downloadFilesToTmpFolder,getDetailsFromS3 } from '../src/utils';
 
-describe("Transcoder Tests", () => {
-  const testDir = path.join(__dirname, "./tmp");
-  const testFilePath = path.join(testDir, "mockfile.mp3");
-
-  beforeAll(() => {
-    if (!fs.existsSync(testDir)) {
-      fs.mkdirSync(testDir);
-    }
-
-    fs.writeFileSync(testFilePath, "This is a mock MP3 file.");
+const numberOfPages = 2;
+describe("Transcoder Tests", () => {  
+  let jobToBeDone = getMockJob(numberOfPages);
+  let details = getMockDetails(numberOfPages);
+  let detailsWithLocalPaths;
+  beforeAll(async () => { 
+    // Comment this line if you want more detail.
+    jest.spyOn(console, 'info').mockImplementation(() => {});
+    await removeTempFiles(jobToBeDone.key);
+    
+    detailsWithLocalPaths = addImageAndAudioPathsToDetails(jobToBeDone, details);
+    let fileNames = getFilesToDownloadFromDetails(detailsWithLocalPaths);    
+    const bucket = jobToBeDone.bucket
+    await downloadFilesToTmpFolder(bucket, fileNames, jobToBeDone.key);       
   });
-
-  afterAll(() => {
-    fs.unlinkSync(testFilePath);
-    fs.rmdirSync(testDir);
-  });
-
+  
   it("should transcode a file", async () => {
-    const result = await transcodeFile(testFilePath);
-    expect(result).toBeDefined();
-    expect(result.toString()).toBe("This is a mock MP3 file.");
+    const storyFile = `${detailsWithLocalPaths[0].outputPath}/story.mp4`;
+    const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);
+    
+    // Remove any double slashes from both paths
+    const normalizedStoryFile = storyFile.replace(/\/+/g, '/');
+    const normalizedCombinedVideoPath = combinedVideoPath.replace(/\/+/g, '/');
+    
+    expect(normalizedCombinedVideoPath).toEqual(normalizedStoryFile);
+    
+    // Check if file exists and is not empty
+    expect(fs.existsSync(combinedVideoPath)).toBe(true);
+    const stats = fs.statSync(combinedVideoPath);
+    expect(stats.size).toBeGreaterThan(0);
   });
 });

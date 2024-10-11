@@ -1,13 +1,20 @@
 org: wocketship
 service: anytales-movie
 
+stages:
+  prod:
+    logRetentionInDays: 7
+  default: 
+    logRetentionInDays: 1
+
 provider:
   name: aws
   runtime: nodejs20.x
   region: us-west-2
   stage: ${opt:stage, 'dev'}
-  timeout: 120
   logRetentionInDays: 3
+  timeout: 600
+  memorySize: 4096
   iam:
     role:
       statements:
@@ -30,6 +37,7 @@ functions:
     handler: src/handlers/video/create.handler
     layers:
       - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
+      - arn:aws:lambda:us-west-2:905418481935:layer:ffmpeg:1
     events:
       - s3:
           bucket: anytales-movie-${self:provider.stage}
