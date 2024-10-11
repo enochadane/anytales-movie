@@ -1,6 +1,11 @@
 org: wocketship
 service: anytales-movie
 
+stages:
+  prod:
+    logRetentionInDays: 7
+  default: 
+    logRetentionInDays: 1
 provider:
   name: aws
   runtime: nodejs20.x
@@ -8,8 +13,7 @@ provider:
   stage: ${opt:stage, 'dev'}
   timeout: 120
   deploymentBucket:
-    name: anytales-movie-${self:provider.stage}
-  logRetentionInDays: 3
+    name: anytales-movie-${self:provider.stage}  
   iam:
     role:
       statements:
