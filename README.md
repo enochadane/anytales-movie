@@ -92,6 +92,7 @@ When you are done developing, don't forget to run `serverless deploy` to deploy 
 ```
 brew install ffmpeg
 ```
+
 ```
     if(process.env.IS_LOCAL){
       path = './opt/homebrew/bin/ffmpeg'      

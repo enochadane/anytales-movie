@@ -1,10 +1,11 @@
 import { getJSONFileFromS3 } from "../../utils.js";
 export function addImageAndAudioPathsToDetails(jobToBeDone, details) {
-  // const fileNames = [];
-  const key = jobToBeDone.key;
-  const filePrefix = jobToBeDone.file_prefix;
-  const startPage = jobToBeDone.start_page;
-  const endPage = jobToBeDone.end_page;
+  const {
+    key,
+    file_prefix: filePrefix,
+    start_page: startPage,
+    end_page: endPage,
+  } = jobToBeDone;
 
   for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
     details[pageNum - 1].baseImagePath = `${key}/${filePrefix}${pageNum}.jpg`;

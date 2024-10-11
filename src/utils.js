@@ -14,7 +14,7 @@ import crypto from "crypto";
 import path from "path";
 import { createReadStream } from "fs";
 
-const logger = new Logger({ serviceName: "AnytalesMovieUtils" });
+const logger = new Logger({ serviceName: "Utils" });
 const s3Client = new S3Client({ region: process.env.AWS_REGION });
 const pipelineAsync = promisify(pipeline);
 
