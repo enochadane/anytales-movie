@@ -86,6 +86,13 @@ This will start a local emulator of AWS Lambda and tunnel your requests to and f
 
 Now you can invoke the function as before, but this time the function will be executed locally. Now you can develop your function locally, invoke it, and see the results immediately without having to re-deploy.
 
+To invoke it, do the following, this will upload a json file to the jobs-to-be-done/createVideo folder, triggering the lambda function locally. 
+```
+cd scripts
+sh ./test.sh
+```
+
+
 When you are done developing, don't forget to run `serverless deploy` to deploy the function to the cloud.
 
 ## Additional Dependencies
@@ -117,3 +124,5 @@ brew install ffmpeg
 3. Combines all the segments into a single file.
 4. Uploads the file to S3.
 5. Cleans up local and json file that triggered event.
+
+
