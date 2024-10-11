@@ -59,7 +59,8 @@ export function createVideoSegment(imagePath, audioPath, outputPath) {
   try {
     // Build the ffmpeg command
 
-    const command = `ffmpeg -loop 1 -i ${imagePath} -i ${audioPath} -tune stillimage -c:v libx264 -preset slow -crf 18 -shortest -y ${outputPath}`;
+    // const command = `ffmpeg -loop 1 -i ${imagePath} -i ${audioPath} -tune stillimage -c:v libx264 -preset slow -crf 18 -shortest -y ${outputPath}`;
+    const command = `ffmpeg -loop 1 -i ${imagePath} -i ${audioPath} -tune stillimage -c:v libx264 -preset medium -crf 18 -r 30 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -y ${outputPath}`;
 
     // Execute the command synchronously, only outputting errors
     execSync(command, { stdio: "ignore" });
