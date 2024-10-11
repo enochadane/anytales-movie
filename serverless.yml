@@ -7,8 +7,6 @@ provider:
   region: us-west-2
   stage: ${opt:stage, 'dev'}
   timeout: 120
-  deploymentBucket:
-    name: anytales-movie-${self:provider.stage}
   logRetentionInDays: 3
   iam:
     role:

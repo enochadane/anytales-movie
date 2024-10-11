@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: install dependencies
-        run: npm install
+        run: npm ci
+      - name: install serverless v4
+        run: npm install -g serverless
       - name: run tests
         run: npm test
