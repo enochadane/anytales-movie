@@ -1,5 +1,96 @@
-import fs from "fs";
 
-export const transcodeFile = async (filePath) => {
-  return fs.readFileSync(filePath);
+
+import { execSync } from 'child_process';
+import ffmpeg from 'fluent-ffmpeg';
+import path from 'path';
+import fs from 'fs';
+
+
+function returnMediaPages(details) {
+  return details.map(detail => ({
+    localImagePath: detail.localImagePath,
+    localAudioPath: detail.localAudioPath,
+    audiolength: detail.audiolength,
+    pageNum: detail.pageNum,
+    outputPath: detail.outputPath
+  }));
+}
+async function setFfmpegPath() {
+  const pathToFfmpeg = await import('ffmpeg-static').then(module => module.default);
+  ffmpeg.setFfmpegPath(pathToFfmpeg);
+}
+
+export const transcodeFile = async (details) => {
+  await setFfmpegPath();
+  const mediaPages = returnMediaPages(details);
+
+  const mp4s = {}
+  let success = true;
+
+  for (const mediaPage of mediaPages) {
+    const outputFile= `${mediaPage.outputPath}${mediaPage.pageNum}.mp4`;
+    mp4s[mediaPage.pageNum] = outputFile;
+
+    let hasVideoCreated = await createVideoSegment(mediaPage.localImagePath, mediaPage.localAudioPath, outputFile);
+    if (!hasVideoCreated) {
+      success = false;
+      break;
+    }
+  }
+  
+  return await combineVideoSegments(mp4s, mediaPages[0].outputPath);  
 };
+
+export function createVideoSegment(imagePath, audioPath, outputPath) {
+  
+  try {
+    // Build the ffmpeg command
+    const command = `ffmpeg -loop 1 -i ${imagePath} -i ${audioPath} -tune stillimage -c:v libx264 -preset slow -crf 18 -shortest -y ${outputPath}`;
+
+    // Execute the command synchronously and wait for it to finish
+    execSync(command, { stdio: 'inherit' });
+
+    console.info(`Video created successfully: ${outputPath}`);
+    return true;
+  } catch (error) {
+    console.error('Error executing FFmpeg command:', error);
+    return false;
+  }
+}
+
+export function combineVideoSegments(mp4s, outputPath) {
+  try {
+    // Build the ffmpeg command
+    const {command, combinedVideoPath} = buildFFmpegConcatCommand(mp4s, outputPath);
+
+    // Execute the command synchronously and wait for it to finish
+    execSync(command, { stdio: 'inherit' });
+
+    console.info(`Video created successfully: ${outputPath}`);
+    return combinedVideoPath;
+  } catch (error) {
+    console.error('Error executing FFmpeg command:', error);
+    return null;
+  }
+}
+
+function buildFFmpegConcatCommand(mp4s, outputPath) {
+  const maxFiles = Object.keys(mp4s).length; // Get the total number of entries in the object
+  let filesString = '';
+
+  // Iterate over the object based on the index
+  for (let i = 1; i <= maxFiles; i++) {
+    filesString += `file '${mp4s[i.toString()]}'\n`;
+  }
+
+  // Create a temporary file to store the list of files
+  const fileListPath = path.join(outputPath, 'fileList.txt');
+  fs.writeFileSync(fileListPath, filesString.trim()); // Write the file list
+  outputPath = path.join(outputPath, 'story.mp4');
+  // Build the ffmpeg command to use the file list
+  const command = `ffmpeg -f concat -safe 0 -i ${fileListPath} -c copy ${outputPath}`;
+  console.log(command);
+  return {command, combinedVideoPath: outputPath};
+}
+
+

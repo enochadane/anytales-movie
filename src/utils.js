@@ -6,10 +6,13 @@ import {
   S3Client,
   GetObjectCommand,
   DeleteObjectCommand, // Add this import
+  HeadObjectCommand, // Add this import
+  PutObjectCommand // Add this import
 } from "@aws-sdk/client-s3";
 import crypto from "crypto";
 
 import path from "path";
+import { createReadStream } from "fs";
 
 const logger = new Logger({ serviceName: "AnytalesMovieUtils" });
 const s3Client = new S3Client({ region: process.env.AWS_REGION });
@@ -17,12 +20,14 @@ const pipelineAsync = promisify(pipeline);
 
 export function getS3PathFromEvent(event) {
   const {
-    bucket,
-    object: { key },
-  } = event.Records[0].s3;
+    s3: {
+      bucket: { name: bucketName },
+      object: { key },
+    },
+  } = event.Records[0];
   const decodedKey = decodeURIComponent(key.replace(/\+/g, " "));
 
-  return { bucket, key: decodedKey };
+  return { bucket: bucketName, key: decodedKey };
 }
 
 export async function downloadFilesToTmpFolder(bucket, keys, subfolder = "") {
@@ -32,14 +37,13 @@ export async function downloadFilesToTmpFolder(bucket, keys, subfolder = "") {
   return await Promise.all(promises);
 }
 
-export async function downloadFileToTmpFolder(bucket, key, subfolder = "") {
-  console.log(
+export async function downloadFileToTmpFolder(bucketName, key, subfolder = "") {
+  console.info(
     "---------------------------------------downloadFileToTmpFolder---------------------------------------------------"
   );
   const rootFolder = "/tmp";
 
   const startTime = Date.now();
-  const bucketName = bucket.name;
   const fileName = path.basename(key);
 
   // Generate a GUID if subfolder is not provided
@@ -52,6 +56,21 @@ export async function downloadFileToTmpFolder(bucket, key, subfolder = "") {
 
   // Create subfolder if it doesn't exist
   await fs.promises.mkdir(tmpSubfolderPath, { recursive: true });
+
+  // Check if file already exists and is greater than 0kb
+  const fileExists = await fs.promises.access(tmpFilePath)
+    .then(() => true)
+    .catch(() => false);
+
+  if (fileExists) {
+    const stats = await fs.promises.stat(tmpFilePath);
+    if (stats.size > 0) {
+      console.info(`Skipping download, file already exists: ${tmpFilePath}`);
+      logTotalTime(startTime, "downloadFileToTmpFolder Total time: ");
+      return { tmpFilePath, subfolder, fileName, rootFolder };
+    }
+  }
+
   console.log(
     `Starting download from S3: ${bucketName}/${key}\nSaving to: ${tmpFilePath}`
   );
@@ -72,13 +91,12 @@ export async function downloadFileToTmpFolder(bucket, key, subfolder = "") {
   return { tmpFilePath, subfolder, fileName, rootFolder };
 }
 
-export async function getJSONFileFromS3(bucket, key) {
-  console.log(
+export async function getJSONFileFromS3(bucketName, key) {
+  console.info(
     "---------------------------------------getJSONFileFromS3---------------------------------------------------"
   );
   const startTime = Date.now();
-
-  const bucketName = bucket.name;
+  
   console.log(`Reading JSON file from S3: ${bucketName}/${key}`);
   const getObjectParams = { Bucket: bucketName, Key: key };
   const getObjectCommand = new GetObjectCommand(getObjectParams);
@@ -122,13 +140,12 @@ export function logTotalTime(startTime, message = "Total time: ") {
   console.info(`${message}${totalTime}ms`);
 }
 
-export async function deleteFileFromS3(bucket, key) {
-  console.log(
+export async function deleteFileFromS3(bucketName, key) {
+  console.info(
     "---------------------------------------deleteFileFromS3---------------------------------------------------"
   );
   const startTime = Date.now();
-
-  const bucketName = bucket.name;
+  
   console.log(`Deleting file from S3: ${bucketName}/${key}`);
 
   const deleteParams = { Bucket: bucketName, Key: key };
@@ -146,26 +163,26 @@ export async function deleteFileFromS3(bucket, key) {
   }
 }
 
-async function removeTempFiles(filePaths) {
-  console.log(
+export async function removeTempFiles(folderPath) {
+  console.info(
     "---------------------------------------removeTempFiles---------------------------------------------------"
   );
+  
   const startTime = Date.now();
-  for (const file of filePaths) {
-    if (file.tmpFilePath) {
-      try {
-        await fs.promises.unlink(file.tmpFilePath);
-        console.info(`Deleted temporary file: ${file.tmpFilePath}`);
-        logTotalTime(startTime, "removeTempFiles Total time: ");
-      } catch (error) {
-        console.error(
-          `Failed to delete temporary file: ${file.tmpFilePath}`,
-          error
-        );
-        logTotalTime(startTime, "removeTempFiles Total time: ");
-      }
+  const fullPath = path.join('/tmp', folderPath);
+
+  try {
+    if (await fs.promises.access(fullPath).then(() => true).catch(() => false)) {
+      await fs.promises.rm(fullPath, { recursive: true, force: true });
+      console.info(`Deleted temporary folder: ${fullPath}`);
+    } else {
+      console.info(`Temporary folder does not exist: ${fullPath}`);
     }
+  } catch (error) {
+    console.error(`Failed to delete temporary folder: ${fullPath}`, error);
   }
+
+  logTotalTime(startTime, "removeTempFiles Total time: ");
 }
 
 export async function cleanupFiles(bucket, key, filePaths=[]) {
@@ -181,4 +198,81 @@ export async function getJobToBeDone(event) {
   const { bucket, key } = getS3PathFromEvent(event);
   const jobToBeDone = await getJSONFileFromS3(bucket, key);
   return {bucket, key, jobToBeDone};
+}
+
+export async function checkS3FileExists(bucketName, key) {
+  console.info(
+    "---------------------------------------checkS3FileExists---------------------------------------------------"
+  );
+  const startTime = Date.now();
+  
+  console.log(`Checking if file exists in S3: ${bucketName}/${key}`);
+
+  const headObjectParams = { Bucket: bucketName, Key: key };
+  const headObjectCommand = new HeadObjectCommand(headObjectParams);
+
+  try {
+    await s3Client.send(headObjectCommand);
+    console.info(`File exists in S3: ${bucketName}/${key}`);
+    logTotalTime(startTime, "checkS3FileExists Total time: ");
+    return true;
+  } catch (error) {
+    if (error.name === 'NotFound') {
+      console.info(`File does not exist in S3: ${bucketName}/${key}`);
+      logTotalTime(startTime, "checkS3FileExists Total time: ");
+      return false;
+    }
+    console.error(`Error checking file existence in S3: ${bucketName}/${key}`, error);
+    logTotalTime(startTime, "checkS3FileExists Total time: ");
+    throw error;
+  }
+}
+
+export async function deleteS3FileIfExists(bucketName, key) {
+  console.info(
+    "---------------------------------------deleteS3FileIfExists---------------------------------------------------"
+  );
+  const startTime = Date.now();
+  
+  console.log(`Checking and potentially deleting file from S3: ${bucketName}/${key}`);
+
+  const fileExists = await checkS3FileExists(bucketName, key);
+
+  if (fileExists) {
+    await deleteFileFromS3(bucketName, key);
+    console.info(`File existed and was deleted from S3: ${bucketName}/${key}`);
+  } else {
+    console.info(`File did not exist in S3, no deletion necessary: ${bucketName}/${key}`);
+  }
+
+  logTotalTime(startTime, "deleteS3FileIfExists Total time: ");
+}
+
+export async function uploadFileToS3(bucketName, key, localFilePath) {
+  console.info(
+    "---------------------------------------uploadFileToS3---------------------------------------------------"
+  );
+  const startTime = Date.now();
+  
+  console.log(`Uploading file to S3: ${bucketName}/${key} from ${localFilePath}`);
+
+  try {
+    const fileStream = createReadStream(localFilePath);
+    const uploadParams = {
+      Bucket: bucketName,
+      Key: key,
+      Body: fileStream,
+    };
+
+    const command = new PutObjectCommand(uploadParams);
+    await s3Client.send(command);
+
+    console.info(`File successfully uploaded to S3: ${bucketName}/${key}`);
+    logTotalTime(startTime, "uploadFileToS3 Total time: ");
+    return true;
+  } catch (error) {
+    console.error(`Error uploading file to S3: ${bucketName}/${key}`, error);
+    logTotalTime(startTime, "uploadFileToS3 Total time: ");
+    throw error;
+  }
 }

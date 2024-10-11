@@ -23,6 +23,9 @@
   },
   "dependencies": {
     "@aws-lambda-powertools/logger": "^1.12.1",
-    "@aws-sdk/client-s3": "^3.667.0"
+    "@aws-sdk/client-s3": "^3.667.0",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "ffmpeg-static": "^5.2.0",
+    "fluent-ffmpeg": "^2.1.3"
   }
 }

@@ -4,25 +4,31 @@ import {
   createErrorResponse,
   logTotalTime,
   cleanupFiles,
-  downloadFilesToTmpFolder
+  removeTempFiles,
+  downloadFilesToTmpFolder,
+  deleteS3FileIfExists,
+  uploadFileToS3
 } from "../../utils.js";
 import { Logger } from "@aws-lambda-powertools/logger";
 import {transcodeFile} from "./transcoder.js";
-
+import { addImageAndAudioPathsToDetails, getFilesToDownloadFromDetails,getDetailsFromS3, } from "./createDownloadHelper.js";
 const logger = new Logger({ serviceName: "AnytalesMovieCreateVideo" });
 
 export async function handler(event) {
   const startTime = Date.now();
-
+  logger.info("event", { event });
   try {
     // downloads the json job file from s3.
     const {bucket, key, jobToBeDone} = await getJobToBeDone(event);
     
-    // do the job, whatever it is.
-    const filePaths = await processJob(jobToBeDone, bucket, key);
+    const combinedVideoPath = await processJob(jobToBeDone, bucket, key);
+    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, '');
+    await deleteS3FileIfExists(bucket, s3Destination);
+    await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
     
-    // cleanup the files.
-    await cleanupFiles(bucket, key, filePaths);
+    if(!combinedVideoPath) {
+      throw new Error("Failed to create video");
+    }
     
     logTotalTime(startTime,"Total Function time: ");
     return createSuccessResponse(jobToBeDone);
@@ -32,28 +38,19 @@ export async function handler(event) {
   }
 }
 
-async function processJob(jobToBeDone, bucket, key) {
+async function processJob(jobToBeDone, bucket) {
   logger.info("jobs-to-be-done/jobs-to-be-done/createVideo", { jobToBeDone });
-  const keys = createFileNamesArray(jobToBeDone);
+  const details = await getDetailsFromS3(jobToBeDone, bucket);
+  let detailsWithLocalPaths = addImageAndAudioPathsToDetails(jobToBeDone, details);
+  let keys = getFilesToDownloadFromDetails(detailsWithLocalPaths);
+  
+  // incase this failed for some reason.
+  await removeTempFiles(jobToBeDone.key);
   // // download the files to tmp folder.. sample code. 
-  const filePaths = await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
-  console.log("filePaths", filePaths);
-  return filePaths;
-}
+  await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
+  
+  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);
+  console.log("combinedVideoPath", combinedVideoPath);
 
-function createFileNamesArray(jobToBeDone) {
-  const fileNames = [];
-  const key = jobToBeDone.key;
-  const startPage = jobToBeDone.start_page;
-  const endPage = jobToBeDone.end_page;
-  const filePrefix = jobToBeDone.file_prefix;
-
-  for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
-    fileNames.push(`${key}/${filePrefix}${pageNum}.jpg`);
-    fileNames.push(`${key}/${filePrefix}${pageNum}.mp3`);
-  }
-
-  fileNames.push(`${key}/${jobToBeDone.json_details}`);
-
-  return fileNames;
+  return combinedVideoPath;
 }
