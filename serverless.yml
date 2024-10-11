@@ -11,10 +11,7 @@ provider:
   name: aws
   runtime: nodejs20.x
   region: us-west-2
-  stage: ${opt:stage, 'dev'}
-  logRetentionInDays: 3
-  timeout: 600
-  memorySize: 4096
+  stage: ${opt:stage, 'dev'}      
   iam:
     role:
       statements:
@@ -35,6 +32,8 @@ provider:
 functions:
   createVideo:
     handler: src/handlers/video/create.handler
+    memorySize: 4096
+    timeout: 600
     layers:
       - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
       - arn:aws:lambda:us-west-2:905418481935:layer:ffmpeg:1
