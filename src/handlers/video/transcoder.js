@@ -17,6 +17,7 @@ function returnMediaPages(details) {
 }
 async function setFfmpegPath() {
   const pathToFfmpeg = await import('ffmpeg-static').then(module => module.default);
+  console.log('pathToFfmpeg', pathToFfmpeg);
   ffmpeg.setFfmpegPath(pathToFfmpeg);
 }
 
