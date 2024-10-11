@@ -174,13 +174,9 @@ export async function removeTempFiles(folderPath) {
   logTotalTime(startTime, "removeTempFiles");
 }
 
-export async function cleanupFiles(bucket, key, filePaths=[]) {
+export async function cleanupFiles(bucket, key) {
   await deleteFileFromS3(bucket, key);
-  if (filePaths.length > 0) {
-    await removeTempFiles(filePaths);
-  }else{
-    console.info("filePaths not provided. No file paths to cleanup..");
-  }
+  await removeTempFiles(key);  
 }
 
 export async function getJobToBeDone(event) {

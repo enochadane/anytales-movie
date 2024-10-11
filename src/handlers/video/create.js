@@ -22,18 +22,19 @@ export async function handler(event) {
     const {bucket, key, jobToBeDone} = await getJobToBeDone(event);
     
     const combinedVideoPath = await processJob(jobToBeDone, bucket, key);
-    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, '');
-    await deleteS3FileIfExists(bucket, s3Destination);
-    await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
-    
     if(!combinedVideoPath) {
       throw new Error("Failed to create video");
     }
     
+    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, '');
+    await deleteS3FileIfExists(bucket, s3Destination);
+    await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
+    cleanupFiles(bucket, key);
+    
     logTotalTime(startTime,"Total Function time: ");
     return createSuccessResponse(jobToBeDone);
   } catch (error) {
-    logTotalTime(startTime,"Total Function time: ");
+    logTotalTime(startTime,"Total Function: ");
     return createErrorResponse({ error: error.message, stack: error.stack });
   }
 }
