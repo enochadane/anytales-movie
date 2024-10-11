@@ -19,7 +19,7 @@ async function setFfmpegPath() {
     var path = "./opt/bin/ffmpeg";
     if (process.env.IS_LOCAL) {
       path = "./opt/homebrew/bin/ffmpeg";
-    }    
+    }
 
     ffmpeg.setFfmpegPath(path);
   } catch (error) {

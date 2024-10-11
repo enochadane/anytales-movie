@@ -1,5 +1,5 @@
-import {  
-  getJobToBeDone, 
+import {
+  getJobToBeDone,
   createSuccessResponse,
   createErrorResponse,
   logTotalTime,
@@ -7,11 +7,15 @@ import {
   removeTempFiles,
   downloadFilesToTmpFolder,
   deleteS3FileIfExists,
-  uploadFileToS3
+  uploadFileToS3,
 } from "../../utils.js";
 import { Logger } from "@aws-lambda-powertools/logger";
-import {transcodeFile} from "./transcoder.js";
-import { addImageAndAudioPathsToDetails, getFilesToDownloadFromDetails,getDetailsFromS3, } from "./createDownloadHelper.js";
+import { transcodeFile } from "./transcoder.js";
+import {
+  addImageAndAudioPathsToDetails,
+  getFilesToDownloadFromDetails,
+  getDetailsFromS3,
+} from "./createDownloadHelper.js";
 const logger = new Logger({ serviceName: "AnytalesMovieCreateVideo" });
 
 export async function handler(event) {
@@ -19,22 +23,22 @@ export async function handler(event) {
   logger.info("event", { event });
   try {
     // downloads the json job file from s3.
-    const {bucket, key, jobToBeDone} = await getJobToBeDone(event);
-    
-    const combinedVideoPath = await processJob(jobToBeDone, bucket, key);
-    if(!combinedVideoPath) {
+    const { bucket, key, jobToBeDone } = await getJobToBeDone(event);
+
+    const combinedVideoPath = await processJob(jobToBeDone, bucket);
+    if (!combinedVideoPath) {
       throw new Error("Failed to create video");
     }
-    
-    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, '');
+
+    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, "");
     await deleteS3FileIfExists(bucket, s3Destination);
     await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
     cleanupFiles(bucket, key);
-    
-    logTotalTime(startTime,"Total Function time: ");
+
+    logTotalTime(startTime, "Total Function time: ");
     return createSuccessResponse(jobToBeDone);
   } catch (error) {
-    logTotalTime(startTime,"Total Function: ");
+    logTotalTime(startTime, "Total Function: ");
     return createErrorResponse({ error: error.message, stack: error.stack });
   }
 }
@@ -42,15 +46,18 @@ export async function handler(event) {
 async function processJob(jobToBeDone, bucket) {
   logger.info("jobs-to-be-done/jobs-to-be-done/createVideo", { jobToBeDone });
   const details = await getDetailsFromS3(jobToBeDone, bucket);
-  let detailsWithLocalPaths = addImageAndAudioPathsToDetails(jobToBeDone, details);
+  let detailsWithLocalPaths = addImageAndAudioPathsToDetails(
+    jobToBeDone,
+    details
+  );
   let keys = getFilesToDownloadFromDetails(detailsWithLocalPaths);
-  
+
   // incase this failed for some reason.
   await removeTempFiles(jobToBeDone.key);
-  // // download the files to tmp folder.. sample code. 
+  // // download the files to tmp folder.. sample code.
   await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
-  
-  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);  
+
+  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);
 
   return combinedVideoPath;
 }

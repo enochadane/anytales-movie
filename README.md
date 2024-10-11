@@ -98,7 +98,7 @@ brew install ffmpeg
     }
 ```
 
-### Explanation
+### Explanation of the Architecture
 1. Client Makes a Request to NextJS, its a long running task.
 2. NextJS creates some assets on S3, images, mp3 whatever you want to process.
 3. Once the assets are created, a JSON file is created in the jobs-to-be-done/image-to-text/ folder. JSON file includes the details of the assets to be processed.
@@ -109,3 +109,10 @@ brew install ffmpeg
 8. Lambda function deletes the JSON queue file that triggered the function.
 ![Explanation of the process](explained.png)
 
+
+### How Create Video Works in general.
+1. Gets Page1.mp3, Page1.jpg, creates a segment.
+2. Iterates through the rest of the pages, and creates segments for each page.
+3. Combines all the segments into a single file.
+4. Uploads the file to S3.
+5. Cleans up local and json file that triggered event.
