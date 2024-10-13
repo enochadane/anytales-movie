@@ -98,11 +98,11 @@ brew install sharp
     }
 ```
 
-### imageMagick
-- Installed from https://serverlessrepo.aws.amazon.com/applications/us-east-1/145266761615/image-magick-lambda-layer
+### Sharp
+- Installed from https://serverlessrepo.aws.amazon.com/applications/us-east-1/987481058235/nodejs-sharp-lambda-layer
 
 
-### Options for imageMagick
+### Options for Sharp
 You can override the defaults by passing in different options in the json file.
 
 ```
