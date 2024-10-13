@@ -83,6 +83,7 @@ When you are done developing, don't forget to run `serverless deploy` to deploy 
 ## Additional Dependencies
 ```
 brew install ffmpeg
+brew install imagemagick
 ```
 
 ```
@@ -97,6 +98,7 @@ brew install ffmpeg
 
 ### Options for imageMagick
 You can override the defaults by passing in different options in the json file.
+
 ```
   "title_magick_options": {
     "fontSize": 16,
