@@ -7,12 +7,12 @@ https://anytalesdev.signin.aws.amazon.com/console
 ```
 
 ### Sequence of Events
-1. createImageWithPageText adds text to images.  Triggered by tasks/createImageWithPageText/*.json
+1. createImageWithPageText adds text to images.  Triggered by tasks/embedTextIntoImage/*.json
 2. createVideo creates a video from the images and audio.  Triggered by tasks/createVideo/*.json
 ![Explanation of the process](/readme_images/overview.png)
 
 
-### How createIamgeWithPageText Works
+### How embedTextIntoImage Works
 1. Gets Page1.jpg
 2. Uses options to override settings, and customFont can be used if there in the fonts directory.
 3. Saves a new image with the title if if text is present.
@@ -64,7 +64,7 @@ npm install
 
 ### Deployment
 
-This maybe required for it to work on AWS.
+This maybe required for it to work on AWS if you deploy from a different OS.. fine in the CI/CD pipeline.
 ```
 rm -rf node_modules
 npm install --os=linux --cpu=x64 sharp
@@ -106,18 +106,19 @@ brew install sharp
 You can override the defaults by passing in different options in the json file.
 
 ```
-  "title_magick_options": {
-    "fontSize": 16,
-    "customFont": "Lora-SemiBold.ttf",     
+  "titleMagickOptions":{
+    "fontSize": 16,    
+    "customFont": "Lora-SemiBold.ttf", 
     "padding": 20,
     "color": "white",
     "backgroundColor": "none",
     "wrapTextMaxLength": 140,
-    "size": 1176
+    "size": 1176,
+    "gravity": "north"
   },
-  "page_text_magick_options": {
+  "pageTextMagickOptions": {  
     "fontSize": 16,
-    "customFont": "Lora-SemiBold.ttf", 
+    "fontFamily": "Arial", 
     "padding": 20,
     "color": "white",
     "backgroundColor": "none",
