@@ -30,13 +30,29 @@ provider:
           Resource: "arn:aws:s3:::anytales-movie-${self:provider.stage}"
 
 functions:
+  createImageWithPageText:
+    handler: src/handlers/image/create.handler
+    memorySize: 4096
+    timeout: 600
+    layers:
+      - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
+      - arn:aws:lambda:us-west-2:905418481935:layer:image-magick:1
+    events:
+      - s3:
+          bucket: anytales-movie-${self:provider.stage}
+          event: s3:ObjectCreated:*
+          rules:
+            - prefix: jobs-to-be-done/createImageWithPageText
+            - suffix: .json
+          existing: true
+  
   createVideo:
     handler: src/handlers/video/create.handler
     memorySize: 4096
     timeout: 600
     layers:
       - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
-      - arn:aws:lambda:us-west-2:905418481935:layer:ffmpeg:1
+      - arn:aws:lambda:us-west-2:905418481935:layer:ffmpeg:1      
     events:
       - s3:
           bucket: anytales-movie-${self:provider.stage}

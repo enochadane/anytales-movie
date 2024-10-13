@@ -8,15 +8,14 @@ export function addImageAndAudioPathsToDetails(jobToBeDone, details) {
   } = jobToBeDone;
 
   for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
-    details[pageNum - 1].baseImagePath = `${key}/${filePrefix}${pageNum}.jpg`;
+    details[pageNum - 1].baseImagePath = `${key}/${filePrefix}${pageNum}-final.jpg`;
     details[pageNum - 1].baseAudioPath = `${key}/${filePrefix}${pageNum}.mp3`;
     details[pageNum - 1].localImagePath =
-      `/tmp/${key}/${filePrefix}${pageNum}.jpg`;
+      `/tmp/${key}/${filePrefix}${pageNum}-final.jpg`;
     details[pageNum - 1].localAudioPath =
       `/tmp/${key}/${filePrefix}${pageNum}.mp3`;
     details[pageNum - 1].outputPath = `/tmp/${key}/`;
   }
-
   return details;
 }
 

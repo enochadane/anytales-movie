@@ -39,10 +39,31 @@ export function getMockJob(overridePageEnd = 10) {
   return {
     file_prefix: "page",
     bucket: "anytales-movie-dev",
+    storyUuid: "282f71c6-fdea-4905-9c8d-51369c02e27e",
     key: "assets/282f71c6-fdea-4905-9c8d-51369c02e27e",
     start_page: 1,
     end_page: overridePageEnd,
     json_details: "details.json",
+    title_magick_options: {
+      fontSize: 18,
+      customFont: "Lora-SemiBold.ttf",      
+      padding: 20,
+      color: "white",
+      backgroundColor: "none",
+      wrapTextMaxLength: 140,
+      size: 1176,
+      gravity: "north",
+    },
+    page_text_magick_options: {
+      fontSize: 16,
+      customFont: "Lora-SemiBold.ttf",      
+      padding: 20,
+      color: "white",
+      backgroundColor: "none",
+      wrapTextMaxLength: 140,
+      size: 1176,
+      gravity: "south",
+    },
   };
 }
 
@@ -58,7 +79,7 @@ export function getMockDetails(overridePageEnd = 10) {
         "In a vibrant park of Metropolis, 9-year-old Leo, a tall Caucasian boy with bright blue eyes and messy brown hair, and his fluffy black and white friend, Penny the Penguin, discover a mysterious spaceship.",
       pageText:
         "Once upon a time in a bustling city called Metropolis, a boy named Leo lived with his best friend, Penny the Penguin. Leo had bright blue eyes and short, messy brown hair. Together, they dreamed of exciting adventures and uncovering the secrets of their city. One day, they discovered a mysterious spaceship hidden in a park.",
-      title: "",
+      title: "Page Title Here",
       createdAt: "2024-10-03 12:22:34+00",
       updatedAt: "2024-10-03 12:22:34+00",
       audiolength: 20.16,
@@ -76,7 +97,7 @@ export function getMockDetails(overridePageEnd = 10) {
         "In a vibrant, starry sky, 9-year-old Caucasian boy Leo, with bright blue eyes and messy brown hair, excitedly explores a spaceship with Penny the chubby penguin, fluffy black and white feathers ruffled.",
       pageText:
         'Leo exclaimed, "Penny, look at this!" Penny waddled excitedly, her fluffy white and black feathers ruffling. "We should explore it!" They climbed inside the spaceship, and with a press of a button, it roared to life. Suddenly, they zoomed out of Metropolis, heading straight for the stars!',
-      title: "",
+      title: "2",
       createdAt: "2024-10-03 12:22:34+00",
       updatedAt: "2024-10-03 12:22:34+00",
       audiolength: 17.688,
@@ -94,7 +115,7 @@ export function getMockDetails(overridePageEnd = 10) {
         "A 9-year-old Caucasian boy named Leo with bright blue eyes and messy brown hair explores a sparkling ice world filled with glistening sculptures, accompanied by Penny the Penguin's fluffy feathers.",
       pageText:
         'The spaceship soared through the galaxy, passing colorful planets and swirling nebulae. "This is amazing!" Leo shouted. Penny cheered, "Let’s find out what secrets are up here!" As they approached a vibrant ice world, they decided to land and explore the sparkling ice sculptures that glistened in the sunlight.',
-      title: "",
+      title: "3",
       createdAt: "2024-10-03 12:22:34+00",
       updatedAt: "2024-10-03 12:22:34+00",
       audiolength: 19.32,
@@ -112,7 +133,7 @@ export function getMockDetails(overridePageEnd = 10) {
         "In the enchanting realm of Crystalia, Leo, a 9-year-old Caucasian boy with bright blue eyes and messy brown hair, stands awe-struck before Nova the Star Fairy, who sparkles with shimmering wings. Behind them looms a magnificent ice castle, glittering under a starlit sky, while Penny the Penguin waddles curiously beside Leo, adding a touch of charm to the mystical scene.",
       pageText:
         'As they ventured deeper, they met Nova the Star Fairy, who twinkled like the stars. "Welcome to Crystalia!" she sang. "You are on a quest for knowledge!" Leo smiled, "Yes! We want to learn about Metropolis." Nova fluttered her shimmering wings and pointed to a giant ice castle. "Seek wisdom within."',
-      title: "",
+      title: "4",
       createdAt: "2024-10-03 12:22:34+00",
       updatedAt: "2024-10-03 12:22:34+00",
       audiolength: 18.216,
@@ -130,7 +151,7 @@ export function getMockDetails(overridePageEnd = 10) {
         "In a vibrant forest clearing, 9-year-old Leo, a tall Caucasian boy with bright blue eyes and messy brown hair, stands confidently before Orion the Wise Owl, perched high on a branch, alongside Penny the small, fluffy black and white penguin, with shimmering wings of Nova the Star Fairy glowing nearby, as they engage in a riddle under the dappled sunlight.",
       pageText:
         'Leo and Penny approached the castle. Inside, they met Orion the Wise Owl, who perched on a high branch. "Greetings, young adventurers. What do you seek?" Leo replied, "We want to know about our city’s origins!" Orion nodded. "To learn, you must solve a riddle." The challenge made Leo feel brave and ready.',
-      title: "",
+      title: "5",
       createdAt: "2024-10-03 12:22:34+00",
       updatedAt: "2024-10-03 12:22:34+00",
       audiolength: 18.6,

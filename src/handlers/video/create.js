@@ -33,6 +33,7 @@ export async function handler(event) {
     const s3Destination = combinedVideoPath.replace(/^\/tmp\//, "");
     await deleteS3FileIfExists(bucket, s3Destination);
     await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
+    
     cleanupFiles(bucket, key);
 
     logTotalTime(startTime, "Total Function time: ");

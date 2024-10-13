@@ -186,9 +186,9 @@ export async function removeTempFiles(folderPath) {
   logTotalTime(startTime, "removeTempFiles");
 }
 
-export async function cleanupFiles(bucket, key) {
+export async function cleanupFiles(bucket, key) {  
   await deleteFileFromS3(bucket, key);
-  await removeTempFiles(key);
+  await removeTempFiles('/assets');
 }
 
 export async function getJobToBeDone(event) {
@@ -270,6 +270,33 @@ export async function uploadFileToS3(bucketName, key, localFilePath) {
   } catch (error) {
     console.error(`Error uploading file to S3: ${bucketName}/${key}`, error);
     logTotalTime(startTime, "uploadFileToS3");
+    throw error;
+  }
+}
+
+export async function uploadJSONToS3(bucketName, key, jsonObject) {
+  const startTime = Date.now();
+
+  console.info(`Uploading JSON object to S3: ${bucketName}/${key}`);
+
+  try {
+    const jsonString = JSON.stringify(jsonObject);
+    const uploadParams = {
+      Bucket: bucketName,
+      Key: key,
+      Body: jsonString,
+      ContentType: 'application/json',
+    };
+
+    const command = new PutObjectCommand(uploadParams);
+    await s3Client.send(command);
+
+    console.info(`JSON object successfully uploaded to S3: ${bucketName}/${key}`);
+    logTotalTime(startTime, "uploadJSONToS3");
+    return true;
+  } catch (error) {
+    console.error(`Error uploading JSON object to S3: ${bucketName}/${key}`, error);
+    logTotalTime(startTime, "uploadJSONToS3");
     throw error;
   }
 }

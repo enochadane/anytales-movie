@@ -7,8 +7,7 @@ import {
 } from "../src/handlers/video/createDownloadHelper";
 import {
   removeTempFiles,
-  downloadFilesToTmpFolder,
-  getDetailsFromS3,
+  downloadFilesToTmpFolder,  
 } from "../src/utils";
 // max is 10.
 // Keep it low for testing, it merges this number of pages.  Makes it faster to do a full integration test.

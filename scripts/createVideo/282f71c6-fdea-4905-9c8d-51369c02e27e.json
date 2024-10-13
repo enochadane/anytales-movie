@@ -1,0 +1,27 @@
+{
+  "file_prefix": "page",
+  "bucket": "anytales-movie-dev",
+  "storyUuid": "282f71c6-fdea-4905-9c8d-51369c02e27e",
+  "key": "assets/282f71c6-fdea-4905-9c8d-51369c02e27e",
+  "start_page": 1,
+  "end_page": 10,
+  "json_details": "details.json",
+  "title_magick_options": {
+    "fontSize": 16,
+    "customFont": "Lora-SemiBold.ttf",     
+    "padding": 20,
+    "color": "white",
+    "backgroundColor": "none",
+    "wrapTextMaxLength": 140,
+    "size": 1176
+  },
+  "page_text_magick_options": {
+    "fontSize": 16,
+    "customFont": "Lora-SemiBold.ttf", 
+    "padding": 20,
+    "color": "white",
+    "backgroundColor": "none",
+    "wrapTextMaxLength": 140,
+    "size": 1176
+  }
+}
