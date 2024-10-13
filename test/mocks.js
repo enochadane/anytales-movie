@@ -24,7 +24,7 @@ export function getMockEvent() {
             arn: "arn:aws:s3:::anytales-movie-dev",
           },
           object: {
-            key: "jobs-to-be-done/createVideo/282f71c6-fdea-4905-9c8d-51369c02e27e.json",
+            key: "tasks/createVideo/282f71c6-fdea-4905-9c8d-51369c02e27e.json",
             size: 191,
             eTag: "13cfd3f3129373c36232aca8c3219524",
             sequencer: "006708136D2CE20BE3",
@@ -37,14 +37,13 @@ export function getMockEvent() {
 
 export function getMockJob(overridePageEnd = 10) {
   return {
-    file_prefix: "page",
+    filePrefix: "page",
     bucket: "anytales-movie-dev",
     storyUuid: "282f71c6-fdea-4905-9c8d-51369c02e27e",
     key: "assets/282f71c6-fdea-4905-9c8d-51369c02e27e",
-    start_page: 1,
-    end_page: overridePageEnd,
-    json_details: "details.json",
-    title_magick_options: {
+    startPage: 1,
+    endPage: overridePageEnd,    
+    titleMagickOptions: {
       fontSize: 18,
       customFont: "Lora-SemiBold.ttf",      
       padding: 20,
@@ -54,7 +53,7 @@ export function getMockJob(overridePageEnd = 10) {
       size: 1176,
       gravity: "north",
     },
-    page_text_magick_options: {
+    pageTextMagickOptions: {
       fontSize: 16,
       customFont: "Lora-SemiBold.ttf",      
       padding: 20,
@@ -64,6 +63,7 @@ export function getMockJob(overridePageEnd = 10) {
       size: 1176,
       gravity: "south",
     },
+    details: getMockDetails(overridePageEnd),
   };
 }
 

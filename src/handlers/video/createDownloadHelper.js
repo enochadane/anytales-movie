@@ -1,10 +1,16 @@
-import { getJSONFileFromS3 } from "../../utils.js";
-export function addImageAndAudioPathsToDetails(jobToBeDone, details) {
+import {
+  removeTempFiles,
+  downloadFilesToTmpFolder,
+} from "../../utils.js";
+
+export function addImageAndAudioPathsToDetails(jobToBeDone) {
+  const details = jobToBeDone.details;
+
   const {
     key,
-    file_prefix: filePrefix,
-    start_page: startPage,
-    end_page: endPage,
+    filePrefix,
+    startPage,
+    endPage,
   } = jobToBeDone;
 
   for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
@@ -27,12 +33,16 @@ export function getFilesToDownloadFromDetails(details) {
   return fileNames;
 }
 
-export async function getDetailsFromS3(jobToBeDone, bucket) {
-  const key = jobToBeDone.key;
-
-  const details = await getJSONFileFromS3(
-    bucket,
-    `${key}/${jobToBeDone.json_details}`
+export async function downloadAllFilesToTmpFolderReturnLocalPath(bucket,jobToBeDone) {
+  let detailsWithLocalPaths = addImageAndAudioPathsToDetails(
+    jobToBeDone,    
   );
-  return details;
+  let keys = getFilesToDownloadFromDetails(detailsWithLocalPaths);
+
+  // incase this failed for some reason.
+  await removeTempFiles(jobToBeDone.key);
+  // // download the files to tmp folder.. sample code.
+  await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
+
+  return detailsWithLocalPaths;
 }

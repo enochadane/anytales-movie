@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "jest",
-    "test:image": "jest test/createImageWithPageText.test.js",
+    "test:image": "jest test/embedTextIntoImage.test.js",
     "test:video": "jest test/transcoder.test.js",
     "dev": "serverless dev",
     "deploy": "serverless deploy",

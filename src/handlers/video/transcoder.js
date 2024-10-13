@@ -28,7 +28,7 @@ async function setFfmpegPath() {
   }
 }
 
-export const transcodeFile = async (details) => {
+export const processVideo = async (details) => {
   await setFfmpegPath();
   const mediaPages = returnMediaPages(details);
 
@@ -44,10 +44,7 @@ export const transcodeFile = async (details) => {
       mediaPage.localAudioPath,
       outputFile
     );
-    if (!hasVideoCreated) {
-      success = false;
-      break;
-    }
+ 
   }
 
   return await combineVideoSegments(mp4s, mediaPages[0].outputPath);
@@ -66,7 +63,7 @@ export function createVideoSegment(imagePath, audioPath, outputPath) {
     execSync(command, { stdio: "ignore" });
     logTotalTime(
       startTime,
-      `Video created successfully: ${outputPath} createVideoSegment`
+      `Video Segmentcreated successfully: ${outputPath} createVideoSegment`
     );
 
     return true;

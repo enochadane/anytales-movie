@@ -31,7 +31,7 @@ provider:
           Resource: "arn:aws:s3:::anytales-movie-${self:provider.stage}"
 
 functions:
-  createImageWithPageText:
+  embedTextIntoImage:
     handler: src/handlers/image/create.handler    
     timeout: 600
     layers:
@@ -44,7 +44,7 @@ functions:
           bucket: anytales-movie-${self:provider.stage}
           event: s3:ObjectCreated:*
           rules:
-            - prefix: jobs-to-be-done/createImageWithPageText
+            - prefix: tasks/embedTextIntoImage
             - suffix: .json
           existing: true
   
@@ -59,7 +59,7 @@ functions:
           bucket: anytales-movie-${self:provider.stage}
           event: s3:ObjectCreated:*
           rules:
-            - prefix: jobs-to-be-done/createVideo
+            - prefix: tasks/createVideo
             - suffix: .json
           existing: true
 
@@ -71,4 +71,5 @@ build:
 
   exclude:      
       - "@aws-lambda-powertools/*"
-      - "explained.png"    
+      - "readme_images/*"
+      - "test/*"

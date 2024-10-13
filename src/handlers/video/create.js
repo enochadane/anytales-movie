@@ -4,17 +4,13 @@ import {
   createErrorResponse,
   logTotalTime,
   cleanupFiles,
-  removeTempFiles,
-  downloadFilesToTmpFolder,
   deleteS3FileIfExists,
   uploadFileToS3,
 } from "../../utils.js";
 import { Logger } from "@aws-lambda-powertools/logger";
-import { transcodeFile } from "./transcoder.js";
+import { processVideo } from "./transcoder.js";
 import {
-  addImageAndAudioPathsToDetails,
-  getFilesToDownloadFromDetails,
-  getDetailsFromS3,
+  downloadAllFilesToTmpFolderReturnLocalPath,  
 } from "./createDownloadHelper.js";
 const logger = new Logger({ serviceName: "AnytalesMovieCreateVideo" });
 
@@ -23,17 +19,10 @@ export async function handler(event) {
   logger.info("event", { event });
   try {
     // downloads the json job file from s3.
-    const { bucket, key, jobToBeDone } = await getJobToBeDone(event);
+    const { bucket, key, jobToBeDone, timestamp } = await getJobToBeDone(event);
 
-    const combinedVideoPath = await processJob(jobToBeDone, bucket);
-    if (!combinedVideoPath) {
-      throw new Error("Failed to create video");
-    }
-
-    const s3Destination = combinedVideoPath.replace(/^\/tmp\//, "");
-    await deleteS3FileIfExists(bucket, s3Destination);
-    await uploadFileToS3(bucket, s3Destination, combinedVideoPath);
-    
+    await processJob(jobToBeDone, bucket);
+ 
     cleanupFiles(bucket, key);
 
     logTotalTime(startTime, "Total Function time: ");
@@ -44,21 +33,21 @@ export async function handler(event) {
   }
 }
 
+async function uploadCombinedVideoToS3(storyVideoPath, bucket) {
+  console.info(`uploadCombinedVideoToS3: ${storyVideoPath} ${bucket}`);
+  const s3Destination = storyVideoPath.replace(/^\/tmp\//, "");
+  await deleteS3FileIfExists(bucket, s3Destination);
+  await uploadFileToS3(bucket, s3Destination, storyVideoPath);
+}
+
 async function processJob(jobToBeDone, bucket) {
-  logger.info("jobs-to-be-done/jobs-to-be-done/createVideo", { jobToBeDone });
-  const details = await getDetailsFromS3(jobToBeDone, bucket);
-  let detailsWithLocalPaths = addImageAndAudioPathsToDetails(
-    jobToBeDone,
-    details
-  );
-  let keys = getFilesToDownloadFromDetails(detailsWithLocalPaths);
-
-  // incase this failed for some reason.
-  await removeTempFiles(jobToBeDone.key);
-  // // download the files to tmp folder.. sample code.
-  await downloadFilesToTmpFolder(bucket, keys, jobToBeDone.key);
-
-  const combinedVideoPath = await transcodeFile(detailsWithLocalPaths);
-
-  return combinedVideoPath;
+  logger.info(`tasks/tasks/embedTextIntoImage - ${jobToBeDone.storyUuid}`);
+  
+  const detailsWithLocalPaths = await downloadAllFilesToTmpFolderReturnLocalPath(bucket, jobToBeDone);
+  const storyVideoPath = await processVideo(detailsWithLocalPaths);
+  if (!storyVideoPath) {
+    throw new Error("Failed to create video");
+  }
+  await uploadCombinedVideoToS3(storyVideoPath, bucket);
+  return storyVideoPath;
 }

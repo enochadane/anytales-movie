@@ -3,7 +3,7 @@ echo "Uploading test.json to S3"
 # Set variables
 FILE_NAME="282f71c6-fdea-4905-9c8d-51369c02e27e.json"
 BUCKET_NAME="anytales-movie-dev"
-S3_PATH="jobs-to-be-done/createVideo"
+S3_PATH="tasks/createVideo"
 
 # Check if the file exists in the current directory
 if [ ! -f "$FILE_NAME" ]; then

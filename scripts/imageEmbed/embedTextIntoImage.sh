@@ -3,13 +3,15 @@ echo "Uploading test.json to S3"
 # Set variables
 FILE_NAME="282f71c6-fdea-4905-9c8d-51369c02e27e.json"
 BUCKET_NAME="anytales-movie-dev"
-S3_PATH="jobs-to-be-done/createImageWithPageText"
+S3_PATH="tasks/createImageWithPageText"
 
 # Check if the file exists in the current directory
 if [ ! -f "$FILE_NAME" ]; then
     echo "Error: File not found: $FILE_NAME"
     exit 1
 fi
+
+
 
 # Delete the file from S3 if it exists
 echo "Attempting to delete existing file from S3..."

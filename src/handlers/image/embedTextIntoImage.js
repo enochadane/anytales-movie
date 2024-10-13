@@ -12,7 +12,7 @@ function returnMediaPages(details) {
   }));
 }
 
-export const createImagesWithText = async (
+export const processImages = async (
   details,
   titleMagickOptions = {},
   pageMagickOptions = {}

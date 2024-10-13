@@ -43,7 +43,7 @@ export async function downloadFileToTmpFolder(bucketName, key, subfolder = "") {
 
   const rootFolder = "/tmp";
 
-  const startTime = Date.now();
+  const startTime = Date.now();  
   const fileName = path.basename(key);
 
   // Generate a GUID if subfolder is not provided
@@ -187,15 +187,22 @@ export async function removeTempFiles(folderPath) {
   logTotalTime(startTime, "removeTempFiles");
 }
 
+
 export async function cleanupFiles(bucket, key) {  
+  console.info(`cleanupFiles: ${bucket}/${key}`);
   await deleteFileFromS3(bucket, key);
   await removeTempFiles('/assets');
 }
 
+function convertTimestampForS3(timestamp) {
+  return timestamp.replace(/[:.]/g, '_');
+}
+
 export async function getJobToBeDone(event) {
+  const timestamp = convertTimestampForS3(event.Records[0].eventTime);
   const { bucket, key } = getS3PathFromEvent(event);
   const jobToBeDone = await getJSONFileFromS3(bucket, key);
-  return { bucket, key, jobToBeDone };
+  return { bucket, key, jobToBeDone, timestamp };
 }
 
 export async function checkS3FileExists(bucketName, key) {

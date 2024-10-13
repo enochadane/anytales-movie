@@ -7,8 +7,10 @@ https://anytalesdev.signin.aws.amazon.com/console
 ```
 
 ### Sequence of Events
-1. createImageWithPageText adds text to images.  Triggered by jobs-to-be-done/createImageWithPageText/*.json
-2. createVideo creates a video from the images and audio.  Triggered by jobs-to-be-done/createVideo/*.json
+1. createImageWithPageText adds text to images.  Triggered by tasks/createImageWithPageText/*.json
+2. createVideo creates a video from the images and audio.  Triggered by tasks/createVideo/*.json
+![Explanation of the process](/readme_images/overview.png)
+
 
 ### How createIamgeWithPageText Works
 1. Gets Page1.jpg
@@ -28,24 +30,22 @@ https://anytalesdev.signin.aws.amazon.com/console
 ### Explanation of the Architecture in general.
 1. Client Makes a Request to NextJS, its a long running task.
 2. NextJS creates some assets on S3, images, mp3 whatever you want to process.
-3. Once the assets are created, a JSON file is created in the jobs-to-be-done/{event}/ folder. JSON file includes the details of the assets to be processed.
+3. Once the assets are created, a JSON file is created in the tasks/{event}/ folder. JSON file includes the details of the assets to be processed.
 4. Client ends their connection.
 5. Lambda Function is triggered by the JSON file that was created.
 6. Lambda Function performs some kind of task. 
 7. Lambda Function notifies a NextJS endpoint that the task is complete.
 8. Lambda function deletes the JSON queue file that triggered the function.
-![Explanation of the process](explained.png)
+![Explanation of the process](/readme_images/explained.png)
 
 
-## Scripts
+## Scripts to improve local development
 ```bash
-cd ./scripts/imageEmbed
-sh ./test.sh
+sh ./test.sh image
 ```
 
 ```bash
-cd ./scripts/createVideo
-sh ./test.sh
+sh ./test.sh video
 ```
 - **`test`**: See package json for test options.
 
