@@ -64,6 +64,12 @@ npm install
 
 ### Deployment
 
+This maybe required for it to work on AWS.
+```
+rm -rf node_modules
+npm install --os=linux --cpu=x64 sharp
+```
+
 In order to deploy the example, you need to run the following command:
 
 ```
@@ -83,7 +89,7 @@ When you are done developing, don't forget to run `serverless deploy` to deploy 
 ## Additional Dependencies
 ```
 brew install ffmpeg
-brew install imagemagick
+brew install sharp
 ```
 
 ```

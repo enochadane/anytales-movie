@@ -7,8 +7,8 @@
   "end_page": 10,  
   "json_details": "details.json",
   "title_magick_options":{
-    "fontSize": 16,
-    "customFont": "Lora-SemiBold.ttf", 
+    "fontSize": 16,    
+    "fontFamily": "sans-serif",
     "padding": 20,
     "color": "white",
     "backgroundColor": "none",
@@ -18,7 +18,7 @@
   },
   "page_text_magick_options": {
     "fontSize": 16,
-    "customFont": "Lora-SemiBold.ttf", 
+    "fontFamily": "sans-serif",
     "padding": 20,
     "color": "white",
     "backgroundColor": "none",

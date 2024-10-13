@@ -9,6 +9,7 @@ import {
   deleteS3FileIfExists,
   uploadFileToS3,
   uploadJSONToS3,
+  executeCommand
 } from "../../utils.js";
 import { Logger } from "@aws-lambda-powertools/logger";
 import {
@@ -22,6 +23,8 @@ export async function handler(event) {
   const startTime = Date.now();
   logger.info("event", { event });
   try {
+
+    executeCommand();
     // downloads the json job file from s3.
     const { bucket, key, jobToBeDone } = await getJobToBeDone(event);
 
@@ -30,7 +33,7 @@ export async function handler(event) {
       throw new Error("Failed to create images");
     }
     
-    for(let page of pages) {      
+    for(let page of pages) {
       await uploadImageToS3(bucket, page);
     }
     await triggerVideoCreate(bucket,jobToBeDone);
@@ -52,9 +55,10 @@ async function deleteImageJobToBeDoneTriggerFile(bucket, key){
 }
 
 async function uploadImageToS3(bucket, page) {
+  console.log('uploading: ', page);
   const s3Destination = page.replace(/^\/tmp\//, "");
   console.info("s3Destination", s3Destination);
-  await deleteS3FileIfExists(bucket, s3Destination);
+  await deleteS3FileIfExists(bucket, s3Destination);  
   await uploadFileToS3(bucket, s3Destination, page);
 }
 

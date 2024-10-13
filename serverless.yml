@@ -36,7 +36,9 @@ functions:
     timeout: 600
     layers:
       - arn:aws:lambda:${aws:region}:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:14
-      - arn:aws:lambda:us-west-2:905418481935:layer:image-magick:1
+      - arn:aws:lambda:us-west-2:905418481935:layer:sharp:1
+    environment:      
+      FONTCONFIG_PATH: './fonts'
     events:
       - s3:
           bucket: anytales-movie-${self:provider.stage}

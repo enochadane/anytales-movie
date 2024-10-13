@@ -1,4 +1,5 @@
 import fs from "fs";
+import { execSync } from "child_process";
 import { pipeline } from "stream";
 import { promisify } from "util";
 import { Logger } from "@aws-lambda-powertools/logger";
@@ -298,5 +299,22 @@ export async function uploadJSONToS3(bucketName, key, jsonObject) {
     console.error(`Error uploading JSON object to S3: ${bucketName}/${key}`, error);
     logTotalTime(startTime, "uploadJSONToS3");
     throw error;
+  }
+}
+
+
+export function executeCommand(cmd='ls /opt/nodejs/node_modules/sharp') {
+  console.log('--------------executeCommand-------------------')
+  try {
+    // Execute the 'magick -list font' command synchronously
+    // const output = execSync('magick -list font', { stdio: 'pipe' });
+    const output = execSync(cmd, { stdio: 'pipe' });
+
+    // Convert the buffer to a string and log it
+    console.log(output.toString());
+    // Convert the buffer to a string and log it
+    // console.log(output.toString());
+  } catch (error) {
+    console.error(`Error executing command: ${error.message}`);
   }
 }
