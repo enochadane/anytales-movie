@@ -25,19 +25,12 @@ export async function handler(event) {
  
     cleanupFiles(bucket, key);
 
-    logTotalTime(startTime, "Total Function time: ");
+    logTotalTime(startTime, "Total Function: ");
     return createSuccessResponse(jobToBeDone);
   } catch (error) {
     logTotalTime(startTime, "Total Function: ");
     return createErrorResponse({ error: error.message, stack: error.stack });
   }
-}
-
-async function uploadCombinedVideoToS3(storyVideoPath, bucket) {
-  console.info(`uploadCombinedVideoToS3: ${storyVideoPath} ${bucket}`);
-  const s3Destination = storyVideoPath.replace(/^\/tmp\//, "");
-  await deleteS3FileIfExists(bucket, s3Destination);
-  await uploadFileToS3(bucket, s3Destination, storyVideoPath);
 }
 
 async function processJob(jobToBeDone, bucket) {
@@ -50,4 +43,11 @@ async function processJob(jobToBeDone, bucket) {
   }
   await uploadCombinedVideoToS3(storyVideoPath, bucket);
   return storyVideoPath;
+}
+
+async function uploadCombinedVideoToS3(storyVideoPath, bucket) {
+  console.info(`uploadCombinedVideoToS3: ${storyVideoPath} ${bucket}`);
+  const s3Destination = storyVideoPath.replace(/^\/tmp\//, "");
+  await deleteS3FileIfExists(bucket, s3Destination);
+  await uploadFileToS3(bucket, s3Destination, storyVideoPath);
 }

@@ -11,7 +11,7 @@ describe("Transcoder Tests", () => {
   let detailsWithLocalPaths;
   beforeAll(async () => {    
     // Comment this line if you want more detail, it makes console.info not display.
-    // jest.spyOn(console, "info").mockImplementation(() => {});
+    jest.spyOn(console, "info").mockImplementation(() => {});
     detailsWithLocalPaths = await downloadAllFilesToTmpFolderReturnLocalPath(jobToBeDone.bucket, jobToBeDone);        
   });
 

@@ -28,7 +28,7 @@ export async function handler(event) {
     await triggerVideoCreate(bucket,jobToBeDone);    
     await deleteImageJobToBeDoneTriggerFile(bucket, key);
 
-    logTotalTime(startTime, "Total Function time: ");
+    logTotalTime(startTime, "Total Function: ");
     return createSuccessResponse(jobToBeDone);
   } catch (error) {
     logTotalTime(startTime, "Total Function: ");
@@ -53,6 +53,11 @@ async function processJob(jobToBeDone, bucket) {
   return textEmbeddedImages;
 }
 
+async function uploadImageToS3(bucket, page) {  
+  const s3Destination = page.replace(/^\/tmp\//, "");
+  await deleteS3FileIfExists(bucket, s3Destination);  
+  await uploadFileToS3(bucket, s3Destination, page);
+}
 async function triggerVideoCreate(bucket, jobToBeDone) {
   await uploadJSONToS3(bucket, `tasks/createVideo/${jobToBeDone.storyUuid}.json`, jobToBeDone);
 }
@@ -61,9 +66,4 @@ async function deleteImageJobToBeDoneTriggerFile(bucket, key){
   await deleteFileFromS3(bucket, key);
 }
 
-async function uploadImageToS3(bucket, page) {  
-  const s3Destination = page.replace(/^\/tmp\//, "");
-  await deleteS3FileIfExists(bucket, s3Destination);  
-  await uploadFileToS3(bucket, s3Destination, page);
-}
 

@@ -11,7 +11,9 @@ describe("Transcoder Tests", () => {
   let storyVideoPath;
   beforeAll(async () => {
     // Comment this line if you want more detail, it makes console.info not display.
-    // jest.spyOn(console, "info").mockImplementation(() => {});
+    // These tests expect -final.jpg files to exist to download to createVideo.
+    // If tests are failing make sure -final.jpg exist on s3. 
+    jest.spyOn(console, "info").mockImplementation(() => {});
     detailsWithLocalPaths = await downloadAllFilesToTmpFolderReturnLocalPath(
       jobToBeDone.bucket,
       jobToBeDone
