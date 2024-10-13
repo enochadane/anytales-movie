@@ -95,3 +95,25 @@ brew install ffmpeg
 - Installed from https://serverlessrepo.aws.amazon.com/applications/us-east-1/145266761615/image-magick-lambda-layer
 
 
+### Options for imageMagick
+You can override the defaults by passing in different options in the json file.
+```
+  "title_magick_options": {
+    "fontSize": 16,
+    "customFont": "Lora-SemiBold.ttf",     
+    "padding": 20,
+    "color": "white",
+    "backgroundColor": "none",
+    "wrapTextMaxLength": 140,
+    "size": 1176
+  },
+  "page_text_magick_options": {
+    "fontSize": 16,
+    "customFont": "Lora-SemiBold.ttf", 
+    "padding": 20,
+    "color": "white",
+    "backgroundColor": "none",
+    "wrapTextMaxLength": 140,
+    "size": 1176
+  }
+```
